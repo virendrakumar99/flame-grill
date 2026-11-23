@@ -1,0 +1,336 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "overview",
+  "displayName": "Flame Grill",
+  "displayOption": "FitToPage",
+  "width": 1536,
+  "height": 864,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#121212'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "year",
+      "target": "kpi0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "year",
+      "target": "kpi1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "year",
+      "target": "kpi2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "year",
+      "target": "kpi3",
+      "type": "DataFilter"
+    },
+    {
+      "source": "year",
+      "target": "kpi4",
+      "type": "DataFilter"
+    },
+    {
+      "source": "year",
+      "target": "kpi5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "year",
+      "target": "trend",
+      "type": "DataFilter"
+    },
+    {
+      "source": "year",
+      "target": "category",
+      "type": "DataFilter"
+    },
+    {
+      "source": "year",
+      "target": "orderType",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer0",
+      "target": "kpi0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer0",
+      "target": "kpi1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer0",
+      "target": "kpi2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer0",
+      "target": "kpi3",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer0",
+      "target": "kpi4",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer0",
+      "target": "kpi5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer0",
+      "target": "trend",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer0",
+      "target": "category",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer0",
+      "target": "orderType",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer1",
+      "target": "kpi0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer1",
+      "target": "kpi1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer1",
+      "target": "kpi2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer1",
+      "target": "kpi3",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer1",
+      "target": "kpi4",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer1",
+      "target": "kpi5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer1",
+      "target": "trend",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer1",
+      "target": "category",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer1",
+      "target": "orderType",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer2",
+      "target": "kpi0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer2",
+      "target": "kpi1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer2",
+      "target": "kpi2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer2",
+      "target": "kpi3",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer2",
+      "target": "kpi4",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer2",
+      "target": "kpi5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer2",
+      "target": "trend",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer2",
+      "target": "category",
+      "type": "DataFilter"
+    },
+    {
+      "source": "slicer2",
+      "target": "orderType",
+      "type": "DataFilter"
+    },
+    {
+      "source": "orderType",
+      "target": "kpi0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "orderType",
+      "target": "kpi1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "orderType",
+      "target": "kpi2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "orderType",
+      "target": "kpi3",
+      "type": "DataFilter"
+    },
+    {
+      "source": "orderType",
+      "target": "kpi4",
+      "type": "DataFilter"
+    },
+    {
+      "source": "orderType",
+      "target": "kpi5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "orderType",
+      "target": "trend",
+      "type": "DataFilter"
+    },
+    {
+      "source": "orderType",
+      "target": "category",
+      "type": "DataFilter"
+    },
+    {
+      "source": "category",
+      "target": "kpi0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "category",
+      "target": "kpi1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "category",
+      "target": "kpi2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "category",
+      "target": "kpi3",
+      "type": "DataFilter"
+    },
+    {
+      "source": "category",
+      "target": "kpi4",
+      "type": "DataFilter"
+    },
+    {
+      "source": "category",
+      "target": "kpi5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "category",
+      "target": "trend",
+      "type": "DataFilter"
+    },
+    {
+      "source": "category",
+      "target": "orderType",
+      "type": "DataFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi3",
+      "type": "DataFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi4",
+      "type": "DataFilter"
+    },
+    {
+      "source": "trend",
+      "target": "kpi5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "trend",
+      "target": "category",
+      "type": "DataFilter"
+    },
+    {
+      "source": "trend",
+      "target": "orderType",
+      "type": "DataFilter"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+table Fact_Sales
+
+	measure 'Total Revenue' = SUM(Fact_Sales[Revenue])
+		formatString: ₹ #,##0.00
+
+	measure 'Total Orders' = DISTINCTCOUNT(Fact_Sales[OrderID])
+		formatString: #,##0
+
+	measure 'Total Items' = SUM(Fact_Sales[Quantity])
+		formatString: #,##0
+
+	measure 'AOV' = DIVIDE([Total Revenue], [Total Orders], 0)
+		formatString: ₹ #,##0.00
+
+	measure 'Avg Rating' = AVERAGE(Fact_Sales[Rating])
+		formatString: 0.00
+
+	measure 'Gross Profit' = IF(COUNTROWS(Fact_Sales) = 0 || COUNT(Fact_Sales[COGS]) < COUNTROWS(Fact_Sales), BLANK(), [Total Revenue] - SUM(Fact_Sales[COGS]))
+		formatString: ₹ #,##0.00
+
+	measure 'Gross Profit Margin' = IF(ISBLANK([Gross Profit]), BLANK(), DIVIDE([Gross Profit], [Total Revenue], 0))
+		formatString: 0.0%
+
+	measure 'Top Item' = VAR Candidates = FILTER(ADDCOLUMNS(VALUES(Dim_Items[ItemID]), "__Revenue", [Total Revenue]), NOT ISBLANK([__Revenue])) VAR Winner = TOPN(1, Candidates, [__Revenue], DESC, Dim_Items[ItemID], ASC) RETURN IF(ISEMPTY(Winner), BLANK(), CALCULATE(SELECTEDVALUE(Dim_Items[ItemName]), KEEPFILTERS(Winner)))
+
+	measure 'Revenue MoM %' = VAR m = EOMONTH(MAX(Dim_Date[Date]),-1)+1 VAR a = CALCULATE([Total Revenue],FILTER(ALL(Dim_Date),Dim_Date[Date]>=m && Dim_Date[Date]<EDATE(m,1))) VAR b = CALCULATE([Total Revenue],FILTER(ALL(Dim_Date),Dim_Date[Date]>=EDATE(m,-1) && Dim_Date[Date]<m)) RETURN IF(NOT ISBLANK(a) && NOT ISBLANK(b),DIVIDE(a-b,b))
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'MoM Caption' = IF(NOT ISBLANK([Revenue MoM %]),FORMAT(MAX(Dim_Date[Date]),"MMM yy") & " MoM " & FORMAT([Revenue MoM %],"+0.0%;-0.0%;0.0%"))
+
+	measure 'MoM Color' = SWITCH(TRUE(),[Revenue MoM %]>0,"#77CC91",[Revenue MoM %]<0,"#FF7581","#BDBDBD")
+
+	column OrderID
+		dataType: string
+		summarizeBy: none
+		sourceColumn: OrderID
+
+	column OrderDate
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: OrderDate
+		isHidden
+		formatString: dd MMM yyyy
+
+	column ItemID
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ItemID
+		isHidden
+
+	column Revenue
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Revenue
+
+	column COGS
+		dataType: double
+		summarizeBy: none
+		sourceColumn: COGS
+
+	column Quantity
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column Rating
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Rating
+
+	column OrderType
+		dataType: string
+		summarizeBy: none
+		sourceColumn: OrderType
+
+	partition Fact_Sales = m
+		mode: import
+		source =
+				let
+				    Primary = try Binary.Buffer(File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\flame grils.xlsx")),
+				    WorkbookBytes = if not Primary[HasError] then Primary[Value] else if Text.Contains(Primary[Error][Message], "another process", Comparer.OrdinalIgnoreCase) or Text.Contains(Primary[Error][Message], "being used", Comparer.OrdinalIgnoreCase) then File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\FlameGrill.SemanticModel\refresh-fallback.xlsx") else error Primary[Error],
+				    Source = Excel.Workbook(WorkbookBytes, null, true),
+				    #"Restaurant Sales_Sheet" = Source{[Item="Restaurant Sales",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Restaurant Sales_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(Table.SelectRows(#"Promoted Headers", each [Transaction ID] <> null and [Order Date] <> null and [Menu Item] <> null),{{"Transaction ID", type text}, {"Order Date", type date}, {"Order Type", type text}, {"Menu Item", type text}, {"Category", type text}, {"Quantity", Int64.Type}, {"Unit Price (INR)", type number}, {"Order Total (INR)", type number}, {"Customer Rating", type number}})
+				in
+                    Table.SelectColumns(
+                        Table.AddColumn(
+                            Table.RenameColumns(#"Changed Type", {{"Transaction ID", "OrderID"}, {"Order Date", "OrderDate"}, {"Order Type", "OrderType"}, {"Order Total (INR)", "Revenue"}, {"Customer Rating", "Rating"}}),
+                            "ItemID", each Text.From(Text.Length([Category])) & ":" & [Category] & [Menu Item], type text),
+                        {"OrderID", "OrderDate", "ItemID", "Revenue", "COGS", "Quantity", "Rating", "OrderType"}, MissingField.UseNull)

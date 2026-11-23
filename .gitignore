@@ -1,0 +1,6 @@
+.dashboard-transfer/
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+.ipynb_checkpoints/
+__pycache__/
+.env
