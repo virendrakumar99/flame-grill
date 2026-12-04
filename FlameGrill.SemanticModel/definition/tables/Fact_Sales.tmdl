@@ -1,91 +1,126 @@
-table Fact_Sales
-
-	measure 'Total Revenue' = SUM(Fact_Sales[Revenue])
-		formatString: ₹ #,##0.00
-
-	measure 'Total Orders' = DISTINCTCOUNT(Fact_Sales[OrderID])
-		formatString: #,##0
-
-	measure 'Total Items' = SUM(Fact_Sales[Quantity])
-		formatString: #,##0
-
-	measure 'AOV' = DIVIDE([Total Revenue], [Total Orders], 0)
-		formatString: ₹ #,##0.00
-
-	measure 'Avg Rating' = AVERAGE(Fact_Sales[Rating])
-		formatString: 0.00
-
-	measure 'Gross Profit' = IF(COUNTROWS(Fact_Sales) = 0 || COUNT(Fact_Sales[COGS]) < COUNTROWS(Fact_Sales), BLANK(), [Total Revenue] - SUM(Fact_Sales[COGS]))
-		formatString: ₹ #,##0.00
-
-	measure 'Gross Profit Margin' = IF(ISBLANK([Gross Profit]), BLANK(), DIVIDE([Gross Profit], [Total Revenue], 0))
-		formatString: 0.0%
-
-	measure 'Top Item' = VAR Candidates = FILTER(ADDCOLUMNS(VALUES(Dim_Items[ItemID]), "__Revenue", [Total Revenue]), NOT ISBLANK([__Revenue])) VAR Winner = TOPN(1, Candidates, [__Revenue], DESC, Dim_Items[ItemID], ASC) RETURN IF(ISEMPTY(Winner), BLANK(), CALCULATE(SELECTEDVALUE(Dim_Items[ItemName]), KEEPFILTERS(Winner)))
-
+table Fact_Sales
+	lineageTag: b6def434-e109-4816-b801-c8bb69256409
+
+	measure 'Total Revenue' = SUM(Fact_Sales[Revenue])
+		formatString: ₹ #,##0.00
+		lineageTag: ccbf02b4-cf2f-4b3f-9a2f-64254bf623f4
+
+	measure 'Total Orders' = DISTINCTCOUNT(Fact_Sales[OrderID])
+		formatString: #,##0
+		lineageTag: 4d8937b6-ebca-4e23-8982-7a3a236ca8fb
+
+	measure 'Total Items' = SUM(Fact_Sales[Quantity])
+		formatString: #,##0
+		lineageTag: b1d699de-12d8-4492-8b8b-2f3dec9570c2
+
+	measure AOV = DIVIDE([Total Revenue], [Total Orders], 0)
+		formatString: ₹ #,##0.00
+		lineageTag: a26be235-4d18-4c05-b0f2-e2ad4c247ea6
+
+	measure 'Avg Rating' = AVERAGE(Fact_Sales[Rating])
+		formatString: 0.00
+		lineageTag: 99329a44-4e81-45c3-80ef-a27c5a256b93
+
+	measure 'Gross Profit' = IF(COUNTROWS(Fact_Sales) = 0 || COUNT(Fact_Sales[COGS]) < COUNTROWS(Fact_Sales), BLANK(), [Total Revenue] - SUM(Fact_Sales[COGS]))
+		formatString: ₹ #,##0.00
+		lineageTag: 8e33a295-abf7-4132-9c4b-2c77ca5d2988
+
+	measure 'Gross Profit Margin' = IF(ISBLANK([Gross Profit]), BLANK(), DIVIDE([Gross Profit], [Total Revenue], 0))
+		formatString: 0.0%
+		lineageTag: 2870c861-a5df-4d22-9c58-723aeaa7ecb7
+
+	measure 'Top Item' = VAR Candidates = FILTER(ADDCOLUMNS(VALUES(Dim_Items[ItemID]), "__Revenue", [Total Revenue]), NOT ISBLANK([__Revenue])) VAR Winner = TOPN(1, Candidates, [__Revenue], DESC, Dim_Items[ItemID], ASC) RETURN IF(ISEMPTY(Winner), BLANK(), CALCULATE(SELECTEDVALUE(Dim_Items[ItemName]), KEEPFILTERS(Winner)))
+		lineageTag: df30b677-d3f9-4d7b-93fb-28afb41eac1b
+
 	measure 'Revenue MoM %' = VAR m = EOMONTH(MAX(Dim_Date[Date]),-1)+1 VAR a = CALCULATE([Total Revenue],FILTER(ALL(Dim_Date),Dim_Date[Date]>=m && Dim_Date[Date]<EDATE(m,1))) VAR b = CALCULATE([Total Revenue],FILTER(ALL(Dim_Date),Dim_Date[Date]>=EDATE(m,-1) && Dim_Date[Date]<m)) RETURN IF(NOT ISBLANK(a) && NOT ISBLANK(b),DIVIDE(a-b,b))
 		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 47593b8e-db80-4d70-8ff5-824d247689c9
 
 	measure 'MoM Caption' = IF(NOT ISBLANK([Revenue MoM %]),FORMAT(MAX(Dim_Date[Date]),"MMM yy") & " MoM " & FORMAT([Revenue MoM %],"+0.0%;-0.0%;0.0%"))
+		lineageTag: b73d0192-a61a-4b32-b95e-52fab27172e2
 
 	measure 'MoM Color' = SWITCH(TRUE(),[Revenue MoM %]>0,"#77CC91",[Revenue MoM %]<0,"#FF7581","#BDBDBD")
+		lineageTag: 25082d62-4a10-49e7-9d17-36297cb4aff9
 
-	column OrderID
-		dataType: string
-		summarizeBy: none
-		sourceColumn: OrderID
-
-	column OrderDate
-		dataType: dateTime
-		summarizeBy: none
-		sourceColumn: OrderDate
-		isHidden
-		formatString: dd MMM yyyy
-
-	column ItemID
-		dataType: string
-		summarizeBy: none
-		sourceColumn: ItemID
-		isHidden
-
-	column Revenue
-		dataType: double
-		summarizeBy: none
-		sourceColumn: Revenue
-
-	column COGS
-		dataType: double
-		summarizeBy: none
-		sourceColumn: COGS
-
-	column Quantity
-		dataType: int64
-		summarizeBy: none
-		sourceColumn: Quantity
-
-	column Rating
-		dataType: double
-		summarizeBy: none
-		sourceColumn: Rating
-
-	column OrderType
-		dataType: string
-		summarizeBy: none
-		sourceColumn: OrderType
-
-	partition Fact_Sales = m
-		mode: import
-		source =
-				let
-				    Primary = try Binary.Buffer(File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\flame grils.xlsx")),
-				    WorkbookBytes = if not Primary[HasError] then Primary[Value] else if Text.Contains(Primary[Error][Message], "another process", Comparer.OrdinalIgnoreCase) or Text.Contains(Primary[Error][Message], "being used", Comparer.OrdinalIgnoreCase) then File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\FlameGrill.SemanticModel\refresh-fallback.xlsx") else error Primary[Error],
-				    Source = Excel.Workbook(WorkbookBytes, null, true),
-				    #"Restaurant Sales_Sheet" = Source{[Item="Restaurant Sales",Kind="Sheet"]}[Data],
-				    #"Promoted Headers" = Table.PromoteHeaders(#"Restaurant Sales_Sheet", [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(Table.SelectRows(#"Promoted Headers", each [Transaction ID] <> null and [Order Date] <> null and [Menu Item] <> null),{{"Transaction ID", type text}, {"Order Date", type date}, {"Order Type", type text}, {"Menu Item", type text}, {"Category", type text}, {"Quantity", Int64.Type}, {"Unit Price (INR)", type number}, {"Order Total (INR)", type number}, {"Customer Rating", type number}})
-				in
-                    Table.SelectColumns(
-                        Table.AddColumn(
-                            Table.RenameColumns(#"Changed Type", {{"Transaction ID", "OrderID"}, {"Order Date", "OrderDate"}, {"Order Type", "OrderType"}, {"Order Total (INR)", "Revenue"}, {"Customer Rating", "Rating"}}),
-                            "ItemID", each Text.From(Text.Length([Category])) & ":" & [Category] & [Menu Item], type text),
-                        {"OrderID", "OrderDate", "ItemID", "Revenue", "COGS", "Quantity", "Rating", "OrderType"}, MissingField.UseNull)
+	column OrderID
+		dataType: string
+		lineageTag: d93cf781-b938-41bb-b406-5e6a13e34182
+		summarizeBy: none
+		sourceColumn: OrderID
+
+	column OrderDate
+		dataType: dateTime
+		isHidden
+		formatString: dd MMM yyyy
+		lineageTag: 85aa50b5-63b7-4bad-a7ff-d1a23284fb01
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ItemID
+		dataType: string
+		isHidden
+		lineageTag: 6fb330de-c8da-4e7f-89a6-4d7766ecc523
+		summarizeBy: none
+		sourceColumn: ItemID
+
+	column Revenue
+		dataType: double
+		lineageTag: 5753844f-cfed-41b5-950f-f78dbba014e4
+		summarizeBy: none
+		sourceColumn: Revenue
+
+	column COGS
+		dataType: string
+		lineageTag: 945cc6f9-bbec-4a6b-a6c5-91f00d3a03ea
+		summarizeBy: none
+		sourceColumn: COGS
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		lineageTag: 5306c86b-9c44-404a-a79a-f7036c403334
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column Rating
+		dataType: double
+		lineageTag: cd6fdb36-4bcd-4809-8feb-2d385445aa0c
+		summarizeBy: none
+		sourceColumn: Rating
+
+	column OrderType
+		dataType: string
+		lineageTag: 1a95c51d-e2fd-4cec-acc5-4b11a9e8cd38
+		summarizeBy: none
+		sourceColumn: OrderType
+
+	partition Fact_Sales = m
+		mode: import
+		source =
+				let
+				
+								    Primary = try Binary.Buffer(File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\flame grils.xlsx")),
+								    WorkbookBytes = if not Primary[HasError] then Primary[Value] else if Text.Contains(Primary[Error][Message], "another process", Comparer.OrdinalIgnoreCase) or Text.Contains(Primary[Error][Message], "being used", Comparer.OrdinalIgnoreCase) then File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\FlameGrill.SemanticModel\refresh-fallback.xlsx") else error Primary[Error],
+								    Source = Excel.Workbook(WorkbookBytes, null, true),
+				
+								    #"Restaurant Sales_Sheet" = Source{[Item="Restaurant Sales",Kind="Sheet"]}[Data],
+				
+								    #"Promoted Headers" = Table.PromoteHeaders(#"Restaurant Sales_Sheet", [PromoteAllScalars=true]),
+				
+								    #"Changed Type" = Table.TransformColumnTypes(Table.SelectRows(#"Promoted Headers", each [Transaction ID] <> null and [Order Date] <> null and [Menu Item] <> null),{{"Transaction ID", type text}, {"Order Date", type date}, {"Order Type", type text}, {"Menu Item", type text}, {"Category", type text}, {"Quantity", Int64.Type}, {"Unit Price (INR)", type number}, {"Order Total (INR)", type number}, {"Customer Rating", type number}})
+				
+								in
+				
+				                    Table.SelectColumns(
+				
+				                        Table.AddColumn(
+				
+				                            Table.RenameColumns(#"Changed Type", {{"Transaction ID", "OrderID"}, {"Order Date", "OrderDate"}, {"Order Type", "OrderType"}, {"Order Total (INR)", "Revenue"}, {"Customer Rating", "Rating"}}),
+				
+				                            "ItemID", each Text.From(Text.Length([Category])) & ":" & [Category] & [Menu Item], type text),
+				
+				                        {"OrderID", "OrderDate", "ItemID", "Revenue", "COGS", "Quantity", "Rating", "OrderType"}, MissingField.UseNull)
+

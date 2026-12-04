@@ -1,35 +1,43 @@
-table Dim_Date
-	dataCategory: Time
-
-	column Date
-		dataType: dateTime
-		isKey
-		formatString: dd MMM yyyy
-		summarizeBy: none
-		sourceColumn: [Date]
-
-	column Year = YEAR([Date])
-		dataType: int64
-		summarizeBy: none
-
-	column MonthNumber = MONTH([Date])
-		dataType: int64
-		summarizeBy: none
-
-	column Month = FORMAT([Date], "MMM")
-		dataType: string
-		summarizeBy: none
-		sortByColumn: MonthNumber
-
-	column YearMonthNumber = YEAR([Date]) * 100 + MONTH([Date])
-		dataType: int64
-		summarizeBy: none
-
-	column YearMonth = FORMAT([Date], "MMM yyyy")
-		dataType: string
-		summarizeBy: none
-		sortByColumn: YearMonthNumber
-
-	partition Dim_Date = calculated
-		mode: import
-		source = CALENDAR(DATE(YEAR(MIN(Fact_Sales[OrderDate])), 1, 1), DATE(YEAR(MAX(Fact_Sales[OrderDate])), 12, 31))
+table Dim_Date
+	lineageTag: eca7a2b9-18dc-4fce-b0a5-84eb881fe396
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd MMM yyyy
+		lineageTag: 58738a03-4742-42ac-a53e-7dae381ff88a
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year = YEAR([Date])
+		dataType: int64
+		lineageTag: ecd850f8-95cc-40d1-8177-a0be9653f63b
+		summarizeBy: none
+
+	column MonthNumber = MONTH([Date])
+		dataType: int64
+		lineageTag: f7aafc3f-1bb9-4f10-890d-52318314f889
+		summarizeBy: none
+
+	column Month = FORMAT([Date], "MMM")
+		dataType: string
+		lineageTag: ea4884ac-ef24-4219-985c-c52ef2fc3e4f
+		summarizeBy: none
+		sortByColumn: MonthNumber
+
+	column YearMonthNumber = YEAR([Date]) * 100 + MONTH([Date])
+		dataType: int64
+		lineageTag: 0d56186d-4f00-4b5d-91a3-67beea3da9c1
+		summarizeBy: none
+
+	column YearMonth = FORMAT([Date], "MMM yyyy")
+		dataType: string
+		lineageTag: d31c827a-4a52-4ac5-b519-e0b8abb927f1
+		summarizeBy: none
+		sortByColumn: YearMonthNumber
+
+	partition Dim_Date = calculated
+		mode: import
+		source = CALENDAR(DATE(YEAR(MIN(Fact_Sales[OrderDate])), 1, 1), DATE(YEAR(MAX(Fact_Sales[OrderDate])), 12, 31))
+

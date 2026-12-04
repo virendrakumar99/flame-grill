@@ -1,30 +1,41 @@
-table Dim_Items
-
-	column ItemID
-		dataType: string
-		summarizeBy: none
-		sourceColumn: ItemID
-		isHidden
-
-	column ItemName
-		dataType: string
-		summarizeBy: none
-		sourceColumn: ItemName
-
-	column Category
-		dataType: string
-		summarizeBy: none
-		sourceColumn: Category
-
-	partition Dim_Items = m
-		mode: import
-		source =
-				let
-				    Primary = try Binary.Buffer(File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\flame grils.xlsx")),
-				    WorkbookBytes = if not Primary[HasError] then Primary[Value] else if Text.Contains(Primary[Error][Message], "another process", Comparer.OrdinalIgnoreCase) or Text.Contains(Primary[Error][Message], "being used", Comparer.OrdinalIgnoreCase) then File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\FlameGrill.SemanticModel\refresh-fallback.xlsx") else error Primary[Error],
-				    Source = Excel.Workbook(WorkbookBytes, null, true),
-				    #"Restaurant Sales_Sheet" = Source{[Item="Restaurant Sales",Kind="Sheet"]}[Data],
-				    #"Promoted Headers" = Table.PromoteHeaders(#"Restaurant Sales_Sheet", [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(Table.SelectRows(#"Promoted Headers", each [Transaction ID] <> null and [Order Date] <> null and [Menu Item] <> null),{{"Transaction ID", type text}, {"Order Date", type date}, {"Order Type", type text}, {"Menu Item", type text}, {"Category", type text}, {"Quantity", Int64.Type}, {"Unit Price (INR)", type number}, {"Order Total (INR)", type number}, {"Customer Rating", type number}})
-				in
-                    Table.Distinct(Table.SelectColumns(Table.AddColumn(Table.RenameColumns(#"Changed Type", {{"Menu Item", "ItemName"}}), "ItemID", each Text.From(Text.Length([Category])) & ":" & [Category] & [ItemName], type text), {"ItemID", "ItemName", "Category"}))
+table Dim_Items
+	lineageTag: 4c5dea95-4694-4694-923a-7d280e8302e8
+
+	column ItemID
+		dataType: string
+		isHidden
+		lineageTag: c57c9cdc-4df2-471d-b211-53d32a774ad0
+		summarizeBy: none
+		sourceColumn: ItemID
+
+	column ItemName
+		dataType: string
+		lineageTag: 0a6fcef4-fdfd-4b6d-b782-801f637919c8
+		summarizeBy: none
+		sourceColumn: ItemName
+
+	column Category
+		dataType: string
+		lineageTag: 6c269964-ac90-44c8-8641-e13c4e11cff4
+		summarizeBy: none
+		sourceColumn: Category
+
+	partition Dim_Items = m
+		mode: import
+		source =
+				let
+				
+								    Primary = try Binary.Buffer(File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\flame grils.xlsx")),
+								    WorkbookBytes = if not Primary[HasError] then Primary[Value] else if Text.Contains(Primary[Error][Message], "another process", Comparer.OrdinalIgnoreCase) or Text.Contains(Primary[Error][Message], "being used", Comparer.OrdinalIgnoreCase) then File.Contents("C:\Users\VISHUUU\OneDrive\Desktop\flame grill\FlameGrill.SemanticModel\refresh-fallback.xlsx") else error Primary[Error],
+								    Source = Excel.Workbook(WorkbookBytes, null, true),
+				
+								    #"Restaurant Sales_Sheet" = Source{[Item="Restaurant Sales",Kind="Sheet"]}[Data],
+				
+								    #"Promoted Headers" = Table.PromoteHeaders(#"Restaurant Sales_Sheet", [PromoteAllScalars=true]),
+				
+								    #"Changed Type" = Table.TransformColumnTypes(Table.SelectRows(#"Promoted Headers", each [Transaction ID] <> null and [Order Date] <> null and [Menu Item] <> null),{{"Transaction ID", type text}, {"Order Date", type date}, {"Order Type", type text}, {"Menu Item", type text}, {"Category", type text}, {"Quantity", Int64.Type}, {"Unit Price (INR)", type number}, {"Order Total (INR)", type number}, {"Customer Rating", type number}})
+				
+								in
+				
+				                    Table.Distinct(Table.SelectColumns(Table.AddColumn(Table.RenameColumns(#"Changed Type", {{"Menu Item", "ItemName"}}), "ItemID", each Text.From(Text.Length([Category])) & ":" & [Category] & [ItemName], type text), {"ItemID", "ItemName", "Category"}))
+

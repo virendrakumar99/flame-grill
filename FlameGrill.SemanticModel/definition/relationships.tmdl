@@ -1,9 +1,8 @@
-relationship Sales_Date
-	fromColumn: Fact_Sales.OrderDate
-	toColumn: Dim_Date.Date
-	crossFilteringBehavior: oneDirection
-
-relationship Sales_Items
-	fromColumn: Fact_Sales.ItemID
-	toColumn: Dim_Items.ItemID
-	crossFilteringBehavior: oneDirection
+relationship Sales_Date
+	fromColumn: Fact_Sales.OrderDate
+	toColumn: Dim_Date.Date
+
+relationship Sales_Items
+	fromColumn: Fact_Sales.ItemID
+	toColumn: Dim_Items.ItemID
+

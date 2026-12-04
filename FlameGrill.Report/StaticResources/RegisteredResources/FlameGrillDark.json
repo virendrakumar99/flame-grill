@@ -1,1 +1,24 @@
-{"name": "Flame Grill Dark", "dataColors": ["#E63946", "#F4A261"], "background": "#121212", "foreground": "#FFFFFF", "tableAccent": "#E63946", "textClasses": {"label": {"color": "#C6C6CA", "fontFace": "Segoe UI"}, "title": {"color": "#FFFFFF", "fontFace": "Segoe UI"}, "callout": {"color": "#FFFFFF", "fontFace": "Segoe UI"}}}
+{
+  "name": "Flame Grill Dark",
+  "dataColors": [
+    "#E63946",
+    "#F4A261"
+  ],
+  "background": "#121212",
+  "foreground": "#FFFFFF",
+  "tableAccent": "#E63946",
+  "textClasses": {
+    "label": {
+      "color": "#C6C6CA",
+      "fontFace": "Segoe UI"
+    },
+    "title": {
+      "color": "#FFFFFF",
+      "fontFace": "Segoe UI"
+    },
+    "callout": {
+      "color": "#FFFFFF",
+      "fontFace": "Segoe UI"
+    }
+  }
+}
